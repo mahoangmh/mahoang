@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="지오메트리 대쉬 커스텀 맵 순위 포럼 - 친구들과 함께 맵을 순위별로 관리하세요!">
+  <title>GD Map Forum - 지메 맵 순위</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Particles -->
+  <div class="particles" id="particles"></div>
+
+  <!-- ===== AUTH SCREEN ===== -->
+  <div class="auth-screen" id="authScreen">
+    <div class="auth-card">
+      <div class="auth-logo">
+        <div class="logo-icon">🔷</div>
+        <h1>GD MAP FORUM</h1>
+        <p>친구들과 함께 만드는 맵 순위</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="loginTab">로그인</button>
+        <button class="auth-tab" id="signupTab">회원가입</button>
+      </div>
+
+      <!-- Login Form -->
+      <div class="auth-form" id="loginForm">
+        <div class="auth-error" id="loginError"></div>
+        <div class="form-group">
+          <label>닉네임</label>
+          <input type="text" class="form-input" id="loginNickname" placeholder="닉네임을 입력해줘">
+        </div>
+        <div class="form-group">
+          <label>비밀번호</label>
+          <input type="password" class="form-input" id="loginPassword" placeholder="비밀번호">
+        </div>
+        <button class="btn btn-primary" id="loginBtn" style="width:100%;justify-content:center;">
+          🔑 로그인
+        </button>
+      </div>
+
+      <!-- Signup Form -->
+      <div class="auth-form hidden" id="signupForm">
+        <div class="auth-error" id="signupError"></div>
+        <div class="form-group">
+          <label>닉네임 <span class="required">*</span></label>
+          <input type="text" class="form-input" id="signupNickname" placeholder="2글자 이상">
+        </div>
+        <div class="form-group">
+          <label>비밀번호 <span class="required">*</span></label>
+          <input type="password" class="form-input" id="signupPassword" placeholder="4글자 이상">
+        </div>
+        <button class="btn btn-primary" id="signupBtn" style="width:100%;justify-content:center;">
+          ✨ 가입하기
+        </button>
+      </div>
+
+      <div class="auth-footer">
+        <button class="guest-link" id="guestBtn">🔍 관전자로 구경하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== APP SCREEN ===== -->
+  <div class="app-screen" id="appScreen">
+
+    <!-- Header -->
+    <header class="header" id="header">
+      <div class="header-logo">
+        <div class="logo-icon">🔷</div>
+        <h1>GD MAP FORUM</h1>
+      </div>
+      <div class="header-right">
+        <!-- Guest: Login button -->
+        <button class="btn btn-secondary" id="headerLoginBtn" style="display:none;">🔑 <span class="btn-text">로그인</span></button>
+        <!-- User badge (when logged in) -->
+        <div class="user-badge" id="userBadge" style="display:none;">
+          <span class="badge-role" id="badgeRole">관전자</span>
+          <span class="badge-name" id="badgeName">-</span>
+        </div>
+        
+        <!-- Mail Button -->
+        <button class="btn btn-primary" id="mailBtn" style="display:none;">💌 <span class="btn-text">메일함</span></button>
+        <!-- Add map button -->
+        <button class="btn btn-primary" id="addMapBtn" style="display:none;">✨ <span class="btn-text">맵 올리기</span></button>
+        <!-- Polls Button -->
+        <button class="btn btn-primary" id="pollsBtn" style="display:none;">📊 <span class="btn-text">투표소</span></button>
+        
+        <!-- Admin panel button -->
+        <button class="btn btn-gold" id="adminPanelBtn" style="display:none;">⚙️ <span class="btn-text">유저 관리</span></button>
+        <!-- Logout button -->
+        <button class="btn btn-secondary" id="logoutBtn" style="display:none;">🚪</button>
+      </div>
+    </header>
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-item">
+        <span class="stat-icon">🗺️</span>
+        <span class="stat-value" id="totalMaps">0</span>
+        <span class="stat-label">맵</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-icon">👤</span>
+        <span class="stat-value" id="totalCreators">0</span>
+        <span class="stat-label">제작자</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-icon">👥</span>
+        <span class="stat-value" id="totalUsers">0</span>
+        <span class="stat-label">멤버</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <main class="main-content" id="mainContent">
+      <div class="loading-state" id="loadingState">
+        <div class="spinner"></div>
+        <p>맵 불러오는 중...</p>
+      </div>
+      <div class="empty-state" id="emptyState" style="display:none;">
+        <div class="empty-icon">🎮</div>
+        <h2>아직 등록된 맵이 없어!</h2>
+        <p>맵을 등록해서 순위를 매겨보자!</p>
+      </div>
+      <div class="map-list" id="mapList" style="display:none;"></div>
+    </main>
+  </div>
+
+  <!-- ===== ADD/EDIT MAP MODAL ===== -->
+  <div class="modal-overlay" id="addMapModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">🗺️ 새 맵 등록</h2>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>맵 이름 <span class="required">*</span></label>
+          <input type="text" class="form-input" id="mapName" placeholder="예: Bloodbath">
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>🎨 제작자 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="mapCreator" placeholder="예: Riot">
+          </div>
+          <div class="form-group">
+            <label>✅ 베리파이어 <span class="required">*</span></label>
+            <input type="text" class="form-input" id="mapVerifier" placeholder="예: Knobbelboy">
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>⭐ 난이도</label>
+            <select class="form-select" id="mapDifficulty">
+              <option value="Auto">Auto</option>
+              <option value="Easy">Easy</option>
+              <option value="Normal">Normal</option>
+              <option value="Hard">Hard</option>
+              <option value="Harder">Harder</option>
+              <option value="Insane">Insane</option>
+              <option value="Easy Demon">Easy Demon</option>
+              <option value="Medium Demon">Medium Demon</option>
+              <option value="Hard Demon" selected>Hard Demon</option>
+              <option value="Insane Demon">Insane Demon</option>
+              <option value="Extreme Demon">Extreme Demon</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>🆔 맵 ID</label>
+            <input type="text" class="form-input" id="mapId" placeholder="예: 10565740">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>📝 설명</label>
+          <textarea class="form-textarea" id="mapDescription" placeholder="맵에 대한 설명 (선택사항)"></textarea>
+        </div>
+        <div class="form-group">
+          <label>📸 스크린샷</label>
+          <div class="file-upload" id="screenshotUpload">
+            <input type="file" accept="image/*" id="screenshotInput">
+            <div class="upload-icon">🖼️</div>
+            <div class="upload-text">클릭해서 이미지 올리기</div>
+            <div class="upload-hint">JPG, PNG (최대 5MB)</div>
+          </div>
+          <img class="image-preview" id="screenshotPreview" alt="미리보기">
+        </div>
+        <div class="form-group">
+          <label>🎬 클리어 영상</label>
+          <input type="text" class="form-input" id="videoUrl" placeholder="YouTube 링크 (https://youtu.be/...)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="modalCancel">취소</button>
+        <button class="btn btn-primary" id="modalSave">💾 저장하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== DETAIL VIEW MODAL ===== -->
+  <div class="modal-overlay" id="detailModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="detailTitle">맵 상세</h2>
+        <button class="modal-close" id="detailClose">✕</button>
+      </div>
+      <div class="modal-body" id="detailBody" style="padding-bottom:10px;"></div>
+      
+      <!-- 💬 Comments Section -->
+      <div class="comments-section" id="commentsSection" style="padding: 0 20px 10px;">
+        <h3 style="margin-top:10px; font-size:1.1rem; border-top:1px solid rgba(255,255,255,0.1); padding-top:15px; margin-bottom:15px;">💬 댓글</h3>
+        <div class="comment-list" id="commentList" style="max-height: 200px; overflow-y: auto; margin-bottom:15px; display:flex; flex-direction:column; gap:10px;"></div>
+        
+        <div class="comment-input-area" id="commentInputArea" style="display:none; gap:10px; align-items:center;">
+          <input type="text" id="commentInput" class="form-input" placeholder="댓글을 남겨봐!" style="margin-bottom:0;">
+          <button id="commentSubmitBtn" class="btn btn-primary" style="flex-shrink:0; padding:10px 15px;">작성</button>
+        </div>
+        <div id="commentLoginHint" style="font-size:0.85rem; color:var(--text-muted); text-align:center;">댓글을 달려면 로그인해줘!</div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="detailCloseBtn">닫기</button>
+        <button class="btn btn-primary" id="detailEditBtn" style="display:none;">✏️ 수정</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN PANEL MODAL ===== -->
+  <div class="modal-overlay admin-modal" id="adminModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ 유저 관리</h2>
+        <button class="modal-close" id="adminClose">✕</button>
+      </div>
+      <div class="modal-body" id="adminBody">
+        <div class="loading-state" id="adminLoading">
+          <div class="spinner"></div>
+          <p>유저 불러오는 중...</p>
+        </div>
+        <div class="user-list" id="userList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== PROFILE MODAL ===== -->
+  <div class="modal-overlay" id="profileModal">
+    <div class="modal" style="max-width:350px;">
+      <div class="modal-header">
+        <h2>👤 내 프로필</h2>
+        <button class="modal-close" id="profileClose">✕</button>
+      </div>
+      <div class="modal-body" style="text-align:center; padding: 30px 20px;">
+        <div style="font-size: 4rem; margin-bottom: 10px;">👤</div>
+        <h3 id="profileModalName" style="font-size: 1.5rem; margin-bottom: 5px; color: var(--neon-cyan);">닉네임</h3>
+        <div id="profileModalRole" style="display:inline-block; font-size: 0.9rem; padding: 4px 10px; background: rgba(255,255,255,0.1); border-radius: 20px; margin-bottom: 20px;">등급</div>
+        
+        <div class="profile-score" style="margin-bottom:20px; font-size:1.2rem; color:var(--neon-pink); font-weight:bold;">
+          ⭐ 점수: <span id="profileModalScore">0</span>점
+        </div>
+        <div class="profile-bio" style="margin-bottom:20px; text-align:left; background:rgba(0,0,0,0.2); padding:15px; border-radius:8px;">
+          <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+            <strong style="color:var(--text-muted);">자기소개</strong>
+            <button class="btn btn-secondary" id="editBioBtn" style="padding:2px 8px; font-size:0.8rem; display:none;">✏️ 수정</button>
+          </div>
+          <div id="profileModalBio" style="font-size:0.95rem; white-space:pre-wrap; color:var(--text-color);"></div>
+          <textarea id="profileModalBioEdit" class="form-textarea" style="display:none; margin-top:10px; font-size:0.95rem; height:80px;"></textarea>
+          <button class="btn btn-primary" id="saveBioBtn" style="display:none; width:100%; margin-top:10px; justify-content:center;">저장</button>
+        </div>
+
+        <button class="btn btn-primary" id="adminCodeBtn" style="width:100%; justify-content:center; margin-bottom: 10px; display:none;">👑 관리자 인증</button>
+        <button class="btn btn-gold" id="profileSuperAdminBtn" style="width:100%; justify-content:center; display:none;">🌟 최종 관리자 인증</button>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="profileCloseBtn" style="width:100%; justify-content:center;">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN CODE MODAL ===== -->
+  <div class="modal-overlay" id="adminCodeModal">
+    <div class="modal" style="max-width:400px;">
+      <div class="modal-header">
+        <h2>👑 관리자 코드 입력</h2>
+        <button class="modal-close" id="adminCodeClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="auth-error" id="adminCodeError"></div>
+        <div class="form-group">
+          <label>관리자 코드를 입력해줘!</label>
+          <input type="password" class="form-input" id="adminCodeInput" placeholder="관리자 코드">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="adminCodeCancel">취소</button>
+        <button class="btn btn-gold" id="adminCodeSubmit">👑 확인</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MAIL MODAL ===== -->
+  <div class="modal-overlay" id="mailModal">
+    <div class="modal" style="max-width:350px;">
+      <div class="modal-header">
+        <h2>💌 메일함</h2>
+        <button class="modal-close" id="mailClose">✕</button>
+      </div>
+      <div class="modal-body" style="display: flex; flex-direction: column; gap: 10px; padding: 20px;">
+        <button class="btn btn-primary" id="mailNoticeBtn" style="justify-content:center; padding: 15px; font-size: 1.1rem;">📢 공지사항</button>
+        <button class="btn btn-primary" id="mailInquiryBtn" style="justify-content:center; padding: 15px; font-size: 1.1rem;">📮 문의하기</button>
+        <button class="btn btn-gold" id="mailAdminInquiryBtn" style="display:none; justify-content:center; padding: 15px; font-size: 1.1rem;">📥 문의함 관리</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== NOTICES MODAL ===== -->
+  <div class="modal-overlay" id="noticesModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📢 공지사항</h2>
+        <button class="modal-close" id="noticesClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <button class="btn btn-gold" id="addNoticeBtn" style="display:none; margin-bottom:15px; width:100%; justify-content:center;">📝 공지 작성하기</button>
+        <div class="notice-list" id="noticeList" style="display:flex; flex-direction:column; gap:15px;"></div>
+      </div>
+    </div>
+  </div>
+  
+  <div class="modal-overlay" id="createNoticeModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>📝 공지 작성</h2>
+        <button class="modal-close" id="createNoticeClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>내용 <span class="required">*</span></label>
+          <textarea class="form-textarea" id="noticeContent" placeholder="공지 내용을 적어주세요..." rows="5"></textarea>
+        </div>
+        <div class="form-group">
+          <label>이미지 URL (선택)</label>
+          <input type="text" class="form-input" id="noticeImage" placeholder="https://...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="createNoticeCancel">취소</button>
+        <button class="btn btn-primary" id="createNoticeSubmit">🚀 올리기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== POLLS MODAL ===== -->
+  <div class="modal-overlay" id="pollsModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📊 투표소</h2>
+        <button class="modal-close" id="pollsClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <button class="btn btn-gold" id="addPollBtn" style="display:none; margin-bottom:15px; width:100%; justify-content:center;">📝 투표 개설하기</button>
+        <div class="poll-list" id="pollList" style="display:flex; flex-direction:column; gap:15px;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-overlay" id="createPollModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>📝 투표 개설</h2>
+        <button class="modal-close" id="createPollClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label>투표 주제 <span class="required">*</span></label>
+          <textarea class="form-textarea" id="pollContent" placeholder="투표 주제를 적어주세요..." rows="3"></textarea>
+        </div>
+        <div class="form-group">
+          <label>이미지 URL (선택)</label>
+          <input type="text" class="form-input" id="pollImage" placeholder="https://...">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="createPollCancel">취소</button>
+        <button class="btn btn-primary" id="createPollSubmit">🚀 개설하기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== INQUIRY MODAL (USER) ===== -->
+  <div class="modal-overlay" id="addInquiryModal">
+    <div class="modal" style="max-width:500px;">
+      <div class="modal-header">
+        <h2>📮 문의하기</h2>
+        <button class="modal-close" id="inquiryClose">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;">맵 등록 요청, 버그 제보 등 관리자에게 할 말을 자유롭게 적어주세요!</p>
+        <div class="form-group">
+          <label>문의 내용 <span class="required">*</span></label>
+          <textarea class="form-textarea" id="inquiryContent" placeholder="여기에 내용을 적어주세요..." rows="5"></textarea>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" id="inquiryCancel">취소</button>
+        <button class="btn btn-primary" id="inquirySubmit">🚀 보내기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== ADMIN INQUIRY MODAL ===== -->
+  <div class="modal-overlay admin-modal" id="adminInquiryModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>📩 문의함 관리</h2>
+        <button class="modal-close" id="adminInquiryClose">✕</button>
+      </div>
+      <div class="modal-body" id="adminInquiryBody">
+        <div class="loading-state" id="adminInquiryLoading">
+          <div class="spinner"></div>
+          <p>문의함 불러오는 중...</p>
+        </div>
+        <div class="empty-state" id="adminInquiryEmpty" style="display:none; padding: 40px 0;">
+          <div class="empty-icon">📬</div>
+          <h2 style="font-size:1.2rem;">새로운 문의가 없어요.</h2>
+        </div>
+        <div class="inquiry-list" id="inquiryList"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
